@@ -1,2 +1,2 @@
 # YatraSeva
-Tourist Application
+A Tourist Application
