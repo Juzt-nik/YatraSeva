@@ -295,7 +295,7 @@ class _TouristSpotPageState extends State<TouristSpotPage> {
             Padding(
               padding: const EdgeInsets.all(10.0),
               child: DropdownButtonFormField<String>(
-                value: selectedState,
+                initialValue: selectedState,
                 dropdownColor: Colors.white,
                 decoration: InputDecoration(
                     labelText: "Search by State",
