@@ -5,15 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'api_service.dart';
 
 class TravelPage extends StatefulWidget {
   final String userId;
+  // Empty string means "use the local dev server" (see _backendBase below).
+  // The old default here was a free ngrok tunnel URL, which expires every
+  // time the tunnel restarts -- don't hardcode one of those as a default.
   final String backendUrl;
 
   const TravelPage({
     super.key,
     required this.userId,
-    this.backendUrl = 'https://3409f592ef67.ngrok-free.app/',
+    this.backendUrl = '',
   });
 
   @override
@@ -36,6 +40,11 @@ class _TravelPageState extends State<TravelPage> {
   bool isMapReady = false;
   bool isRouteActive = false;
   String routeStatus = "Ready to Plan Route";
+
+  // Resolves to the local dev server (server/app.py) unless a real
+  // backendUrl was explicitly passed in.
+  String get _backendBase =>
+      widget.backendUrl.isEmpty ? ApiService.devServerBase : widget.backendUrl;
 
   final List<Map<String, dynamic>> riskZones = [
     {
@@ -73,10 +82,20 @@ class _TravelPageState extends State<TravelPage> {
   @override
   void initState() {
     super.initState();
-    mapController = MapController(
-      initMapWithUserPosition: const UserTrackingOption(
-        enableTracking: true,
-        unFollowUser: false,
+    mapController = MapController.customLayer(
+      initPosition: GeoPoint(latitude: 26.1445, longitude: 91.7362), // Guwahati, re-centers once user location is found
+      customTile: CustomTile(
+        sourceName: "opentopomap",
+        tileExtension: ".png",
+        minZoomLevel: 2,
+        maxZoomLevel: 19,
+        urlsServers: [
+          TileURLs(
+            url: "https://tile.opentopomap.org/",
+            subdomains: [],
+          ),
+        ],
+        tileSize: 256,
       ),
     );
     _initMap();
@@ -271,7 +290,7 @@ class _TravelPageState extends State<TravelPage> {
       }).toList();
 
       final response = await http.post(
-        Uri.parse("${widget.backendUrl}/plan_route/"),
+        Uri.parse("$_backendBase/plan_route/"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "user_id": widget.userId,
@@ -388,7 +407,7 @@ class _TravelPageState extends State<TravelPage> {
     
     try {
       final response = await http.post(
-        Uri.parse("${widget.backendUrl}/update_location/"),
+        Uri.parse("$_backendBase/update_location/"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "lat": lat,

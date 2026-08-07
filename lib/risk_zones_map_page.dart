@@ -70,8 +70,21 @@ class _RiskZonesMapPageState extends State<RiskZonesMapPage> {
   @override
   void initState() {
     super.initState();
-    mapController = MapController(
-      initMapWithUserPosition: const UserTrackingOption(),
+    mapController = MapController.customLayer(
+      initPosition: GeoPoint(latitude: 26.1445, longitude: 91.7362), // Guwahati, center of the Assam risk zones
+      customTile: CustomTile(
+        sourceName: "opentopomap",
+        tileExtension: ".png",
+        minZoomLevel: 2,
+        maxZoomLevel: 19,
+        urlsServers: [
+          TileURLs(
+            url: "https://tile.opentopomap.org/",
+            subdomains: [],
+          ),
+        ],
+        tileSize: 256,
+      ),
     );
   }
 
@@ -114,6 +127,10 @@ class _RiskZonesMapPageState extends State<RiskZonesMapPage> {
             child: OSMFlutter(
               controller: mapController,
               osmOption: OSMOption(
+                userTrackingOption: const UserTrackingOption(
+                  enableTracking: true,
+                  unFollowUser: false,
+                ),
                 zoomOption: const ZoomOption(
                   initZoom: 7,
                   minZoomLevel: 5,
